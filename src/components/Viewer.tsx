@@ -5,6 +5,7 @@ import { ModelPanel } from "./ui/ModelPanel";
 import { SceneLoader } from "./ui/SceneLoader";
 import { CameraToolbar } from "./ui/CameraToolbar";
 import { ErrorModal } from "./ui/ErrorModal";
+import { DropZone } from "./ui/DropZone";
 import { useModelStore } from "@/stores/useModelStore";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
@@ -37,6 +38,7 @@ export default function Viewer() {
         onClose={() => setMenuOpen(false)}
       />
       <CameraToolbar />
+      <DropZone />
       <ErrorModal />
     </div>
   );
