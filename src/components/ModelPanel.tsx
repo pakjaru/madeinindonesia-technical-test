@@ -65,7 +65,7 @@ export function ModelPanel({
     // width + height, revealing the panel. Desktop (lg:) is always full.
     // overflow-hidden clips the fixed-width inner content as the box grows.
     <div
-      className={`absolute left-4 top-4 z-20 overflow-hidden rounded-xl bg-black/70 backdrop-blur transition-all duration-300 ease-out max-w-[calc(100vw-2rem)] lg:w-72 lg:max-h-[calc(100vh-2rem)] ${
+      className={`absolute left-4 top-4 z-20 overflow-hidden rounded-xl bg-black/70 backdrop-blur transition-all duration-300 ease-out max-w-[calc(100vw-2rem)] lg:w-72 lg:max-h-[calc(100vh-10rem)] ${
         open ? "w-72 max-h-[calc(100vh-2rem)]" : "w-24 max-h-14"
       }`}
     >
@@ -83,7 +83,7 @@ export function ModelPanel({
       {/* EXPANDED CONTENT — the panel. Fixed w-72 so it doesn't reflow while
           the outer box animates its width; the box just clips/reveals it. */}
       <div
-        className={`${open ? "flex" : "hidden"} max-h-[calc(100vh-2rem)] w-72 max-w-[calc(100vw-2rem)] flex-col gap-3 p-3 text-neutral-200 lg:flex`}
+        className={`${open ? "flex" : "hidden"} max-h-[calc(100vh-10rem)] w-72 max-w-[calc(100vw-2rem)] flex-col gap-3 p-3 text-neutral-200 lg:flex`}
       >
         <div className="flex items-center justify-between">
           <UploadButton />
@@ -141,7 +141,7 @@ export function ModelPanel({
           )}
         </div>
 
-        <div className="-mr-1 flex-1 space-y-0.5 overflow-y-auto pr-1">
+        <div className="flex-1 space-y-0.5 overflow-y-auto p-1">
           {filtered.length === 0 ? (
             <p className="px-1 py-4 text-center text-xs text-neutral-500">
               {models.length === 0
