@@ -1,14 +1,15 @@
 "use client";
 import { useLoader, type ThreeEvent } from "@react-three/fiber";
-import { STLLoader, mergeVertices } from "three-stdlib";
-import { GLTFLoader } from "three-stdlib";
-import { Outlines, Clone } from "@react-three/drei";
+import { STLLoader, mergeVertices, GLTFLoader } from "three-stdlib";
+import { Clone } from "@react-three/drei";
 import { useMemo } from "react";
 import type { ModelItem } from "@/types";
 import { useSelectionStore } from "@/stores/useSelectionStore";
+import { ModelOutlines } from "./Outlines";
 
-// Shared interaction wrapper: one place for visibility, click-to-select,
-// hover cursor, and the selection outline — reused by both format paths.
+// Interaction wrapper: visibility, click-to-select, hover cursor. No outline
+// here — Outlines needs a mesh parent (it reads the parent's geometry to build
+// the hull), and a group has none. Each format path adds its own outline.
 function ModelShell({
   model,
   children,
@@ -16,9 +17,7 @@ function ModelShell({
   model: ModelItem;
   children: React.ReactNode;
 }) {
-  const selectedId = useSelectionStore((s) => s.selectedId);
   const toggle = useSelectionStore((s) => s.toggle);
-  const isSelected = selectedId === model.id;
 
   return (
     <group
@@ -36,21 +35,13 @@ function ModelShell({
       }}
     >
       {children}
-      {isSelected && (
-        <Outlines
-          thickness={1}
-          color="#4ea1ff"
-          screenspace
-          transparent
-          opacity={0.9}
-        />
-      )}
     </group>
   );
 }
 
 function StlModel({ model }: { model: ModelItem }) {
   const raw = useLoader(STLLoader, model.url);
+  const isSelected = useSelectionStore((s) => s.selectedId === model.id);
 
   const geometry = useMemo(() => {
     if (model.type === "base") {
@@ -69,18 +60,26 @@ function StlModel({ model }: { model: ModelItem }) {
         roughness={0.6}
         metalness={0.05}
       />
+      {/* Outlines lives INSIDE the mesh so it can read `geometry` above. */}
+      {isSelected && <ModelOutlines />}
     </mesh>
   );
 }
 
 function GltfModel({ model }: { model: ModelItem }) {
   const gltf = useLoader(GLTFLoader, model.url);
+  const isSelected = useSelectionStore((s) => s.selectedId === model.id);
 
-  // GLTF ships its own scene graph with materials baked in, so we render it
-  // as-is via Clone (which also lets the same file be instanced safely).
-  // We deliberately do NOT override materials — unlike STL, GLTF authors
-  // supply them, and clobbering would throw away the asset's intended look.
-  return <Clone object={gltf.scene} />;
+  // A GLTF is a scene graph of many meshes, so there's no single mesh to hang
+  // one Outlines on. When selected, inject an Outlines into every mesh via
+  // Clone's inject prop — drei clones each child and adds the outline where
+  // geometry exists.
+  return (
+    <Clone
+      object={gltf.scene}
+      inject={isSelected ? <ModelOutlines /> : undefined}
+    />
+  );
 }
 
 export function Model({ model }: { model: ModelItem }) {
