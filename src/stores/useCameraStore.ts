@@ -19,7 +19,7 @@ let nonce = 0;
 
 export const useCameraStore = create<CameraStore>((set) => ({
   command: null,
-  currentView: null,
+  currentView: "front",
   setView: (view) =>
     set({ command: { type: "view", view, nonce: ++nonce }, currentView: view }),
   fitToView: () => set({ command: { type: "fit", nonce: ++nonce } }),
