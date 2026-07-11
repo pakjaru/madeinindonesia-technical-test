@@ -1,0 +1,68 @@
+import { create } from "zustand";
+import type { ModelItem } from "@/types";
+import { DEFAULT_FILES, buildModel } from "@/helpers/dentalManifest";
+
+interface ModelStore {
+  models: ModelItem[];
+  defaultsLoaded: boolean;
+  loadDefaults: () => void;
+  addFiles: (files: File[]) => void;
+  removeModel: (id: string) => void;
+  toggleVisible: (id: string) => void;
+  clear: () => void;
+  setGroupVisibility: (
+    match: (m: ModelItem) => boolean,
+    visible: boolean,
+  ) => void;
+  showAll: () => void;
+}
+
+// Only blob: URLs from uploads need revoking; static /models paths don't.
+const revokeIfBlob = (url: string) => {
+  if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+};
+
+export const useModelStore = create<ModelStore>((set, get) => ({
+  models: [],
+  defaultsLoaded: false,
+
+  loadDefaults: () => {
+    // Guard against React 19 StrictMode running the mount effect twice.
+    if (get().defaultsLoaded) return;
+    const defaults = DEFAULT_FILES.map((f) => buildModel(f, `/models/${f}`));
+    set({ models: [...defaults, ...get().models], defaultsLoaded: true });
+  },
+
+  addFiles: (files) => {
+    const next = files
+      .filter((f) => f.name.toLowerCase().endsWith(".stl"))
+      .map((f) => buildModel(f.name, URL.createObjectURL(f)));
+    set({ models: [...get().models, ...next] });
+  },
+
+  removeModel: (id) => {
+    const target = get().models.find((m) => m.id === id);
+    if (target) revokeIfBlob(target.url);
+    set({ models: get().models.filter((m) => m.id !== id) });
+  },
+
+  toggleVisible: (id) =>
+    set({
+      models: get().models.map((m) =>
+        m.id === id ? { ...m, visible: !m.visible } : m,
+      ),
+    }),
+
+  clear: () => {
+    get().models.forEach((m) => revokeIfBlob(m.url));
+    set({ models: [], defaultsLoaded: false });
+  },
+
+  setGroupVisibility: (match, visible) =>
+    set({
+      models: get().models.map((m) => (match(m) ? { ...m, visible } : m)),
+    }),
+
+  showAll: () =>
+    set({ models: get().models.map((m) => ({ ...m, visible: true })) }),
+}));
