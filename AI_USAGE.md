@@ -100,6 +100,15 @@ Fixed the loader to use the store's model count as the true denominator; added f
 detection and a GLTF render path alongside STL; added a store-driven error modal for
 rejected uploads.
 
+### Prompt 9 — Drag-and-drop file loading
+
+> Add drag-and-drop file loading (bonus item) — dropping files anywhere on the window
+> should load them.
+
+Added a window-wide drop overlay that routes dropped files through the existing `addFiles`
+path, so format filtering and the error modal apply to dropped files too. Used an
+enter/leave depth counter to keep the overlay from flickering over nested elements.
+
 ## Which parts were AI-assisted
 
 Effectively all of the component and store code was generated with AI assistance. My own

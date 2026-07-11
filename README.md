@@ -24,8 +24,8 @@ Built for the MadeIndonesia Frontend Developer (React/Next.js + Three.js) techni
 and a selected-name strip; a responsive panel that morphs from a button into the full
 list on mobile; and an error modal for invalid uploads.
 
-**Bonus items covered:** React Three Fiber + Drei, Zustand state management, smooth camera
-animations, model visibility toggle, and delete.
+**Bonus items covered:** drag-and-drop file loading, React Three Fiber + Drei, Zustand
+state management, smooth camera animations, model visibility toggle, and delete.
 
 ---
 
@@ -59,7 +59,6 @@ If recreating from scratch, the project was scaffolded and set up with:
 pnpm create next-app@latest dental-viewer --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-pnpm
 cd dental-viewer
 pnpm add three @react-three/fiber @react-three/drei three-stdlib zustand lucide-react
-pnpm add -D @types/three
 ```
 
 > `@types/three` is intentionally **not** installed — modern `three` ships its own types,
@@ -111,8 +110,9 @@ Loading is noticeably faster in a production build than in dev.
 - **Model list** — search by tooth number, name, type (`tooth` / `alveolar` / `base`), or
   arch. Toggle visibility (eye) or delete (trash) per model.
 - **Group toggles** — bulk show/hide Upper, Lower, Teeth, Bone, or Bases.
-- **Upload** — add more `.stl`, `.glb`, or `.gltf` files at runtime. Invalid files raise an
-  error modal; valid ones in the same selection still load.
+- **Upload** — add more `.stl`, `.glb`, or `.gltf` files at runtime, either via the upload
+  button or by dragging files anywhere onto the window. Invalid files raise an error modal;
+  valid ones in the same selection still load.
 - **Mobile** — the panel collapses into a "Models" button that expands into the full list.
 
 > **Upload note on GLTF:** self-contained `.glb` files always work. A `.gltf` that
@@ -140,6 +140,7 @@ src/
 │   └── ui/                     # DOM overlay UI
 │       ├── ModelPanel.tsx      # Morphing panel: search, group toggles, list, visibility, delete
 │       ├── UploadButton.tsx    # File input → store
+│       ├── DropZone.tsx        # Window-wide drag-and-drop overlay → store
 │       ├── SceneLoader.tsx     # Progress overlay (true total from the store)
 │       ├── CameraToolbar.tsx   # Seven presets + Fit + Reset + selected-name strip
 │       └── ErrorModal.tsx      # Store-driven error dialog
