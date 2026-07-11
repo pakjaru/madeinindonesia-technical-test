@@ -34,8 +34,9 @@ export const useModelStore = create<ModelStore>((set, get) => ({
   },
 
   addFiles: (files) => {
+    const accepted = /\.(stl|glb|gltf)$/i;
     const next = files
-      .filter((f) => f.name.toLowerCase().endsWith(".stl"))
+      .filter((f) => accepted.test(f.name))
       .map((f) => buildModel(f.name, URL.createObjectURL(f)));
     set({ models: [...get().models, ...next] });
   },

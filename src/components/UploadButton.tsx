@@ -17,12 +17,12 @@ export function UploadButton() {
       <input
         ref={inputRef}
         type="file"
-        accept=".stl"
+        accept=".stl,.glb,.gltf"
         multiple
         hidden
         onChange={(e) => {
           if (e.target.files) addFiles(Array.from(e.target.files));
-          e.target.value = ""; // let the same files be re-selected later
+          e.target.value = "";
         }}
       />
     </>

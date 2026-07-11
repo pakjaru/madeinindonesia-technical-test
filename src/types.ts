@@ -1,13 +1,15 @@
 export type ModelType = "tooth" | "alveolar" | "base" | "other";
 export type Arch = "upper" | "lower" | "none";
+export type ModelFormat = "stl" | "gltf";
 
 export interface ModelItem {
   id: string;
-  name: string; // original filename, e.g. "11_alveolar.stl"
-  label: string; // friendly, e.g. "Tooth 11 · bone"
-  url: string; // "/models/..." for defaults, blob: for uploads
+  name: string;
+  label: string;
+  url: string;
   visible: boolean;
   color: string;
   type: ModelType;
   arch: Arch;
+  format: ModelFormat; // NEW — drives which loader/render path to use
 }

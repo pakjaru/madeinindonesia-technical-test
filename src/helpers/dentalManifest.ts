@@ -1,4 +1,4 @@
-import type { ModelItem, ModelType, Arch } from "../types";
+import type { ModelItem, ModelType, Arch, ModelFormat } from "@/types";
 
 const QUADRANTS = [1, 2, 3, 4] as const;
 const POSITIONS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -48,6 +48,11 @@ function parseName(fileName: string): {
   return { label, type, arch };
 }
 
+function detectFormat(fileName: string): ModelFormat {
+  const lower = fileName.toLowerCase();
+  return lower.endsWith(".glb") || lower.endsWith(".gltf") ? "gltf" : "stl";
+}
+
 // Single source of truth for turning a name + url into a ModelItem,
 // used by both the default loader and the upload path.
 export function buildModel(name: string, url: string): ModelItem {
@@ -61,5 +66,6 @@ export function buildModel(name: string, url: string): ModelItem {
     color: COLOR_BY_TYPE[type],
     type,
     arch,
+    format: detectFormat(name), // NEW
   };
 }
