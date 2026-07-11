@@ -11,5 +11,5 @@ export interface ModelItem {
   color: string;
   type: ModelType;
   arch: Arch;
-  format: ModelFormat; // NEW — drives which loader/render path to use
+  format: ModelFormat;
 }

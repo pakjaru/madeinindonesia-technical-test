@@ -60,10 +60,6 @@ export function ModelPanel({
   }, [selectedId]);
 
   return (
-    // THE single morphing container. Collapsed (mobile) it's button-sized
-    // (w-36, short max-h) and shows the trigger. Open it animates to full
-    // width + height, revealing the panel. Desktop (lg:) is always full.
-    // overflow-hidden clips the fixed-width inner content as the box grows.
     <div
       className={`absolute left-4 top-4 z-20 overflow-hidden rounded-xl bg-black/70 backdrop-blur transition-all duration-300 ease-out max-w-[calc(100vw-2rem)] lg:w-72 lg:max-h-[calc(100vh-10rem)] ${
         open ? "w-72 max-h-[calc(100vh-2rem)]" : "w-24 max-h-14"

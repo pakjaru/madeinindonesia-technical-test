@@ -1,10 +1,10 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { ModelPanel } from "./ModelPanel";
-import { SceneLoader } from "./SceneLoader";
-import { CameraToolbar } from "./CameraToolbar";
-import { ErrorModal } from "./ErrorModal";
+import { ModelPanel } from "./ui/ModelPanel";
+import { SceneLoader } from "./ui/SceneLoader";
+import { CameraToolbar } from "./ui/CameraToolbar";
+import { ErrorModal } from "./ui/ErrorModal";
 import { useModelStore } from "@/stores/useModelStore";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });

@@ -3,7 +3,7 @@ import { create } from "zustand";
 interface SelectionStore {
   selectedId: string | null;
   select: (id: string) => void;
-  toggle: (id: string) => void; // click same model again to deselect
+  toggle: (id: string) => void;
   clear: () => void;
 }
 
