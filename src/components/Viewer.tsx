@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ModelPanel } from "./ModelPanel";
 import { SceneLoader } from "./SceneLoader";
 import { CameraToolbar } from "./CameraToolbar";
+import { ErrorModal } from "./ErrorModal";
 import { useModelStore } from "@/stores/useModelStore";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
@@ -36,6 +37,7 @@ export default function Viewer() {
         onClose={() => setMenuOpen(false)}
       />
       <CameraToolbar />
+      <ErrorModal />
     </div>
   );
 }

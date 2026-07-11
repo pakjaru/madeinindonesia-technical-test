@@ -5,16 +5,18 @@ import { DEFAULT_FILES, buildModel } from "@/helpers/dentalManifest";
 interface ModelStore {
   models: ModelItem[];
   defaultsLoaded: boolean;
+  error: string | null;
   loadDefaults: () => void;
   addFiles: (files: File[]) => void;
   removeModel: (id: string) => void;
   toggleVisible: (id: string) => void;
-  clear: () => void;
   setGroupVisibility: (
     match: (m: ModelItem) => boolean,
     visible: boolean,
   ) => void;
   showAll: () => void;
+  clear: () => void;
+  setError: (message: string | null) => void;
 }
 
 // Only blob: URLs from uploads need revoking; static /models paths don't.
@@ -25,6 +27,8 @@ const revokeIfBlob = (url: string) => {
 export const useModelStore = create<ModelStore>((set, get) => ({
   models: [],
   defaultsLoaded: false,
+  error: null,
+  setError: (message) => set({ error: message }),
 
   loadDefaults: () => {
     // Guard against React 19 StrictMode running the mount effect twice.
@@ -35,10 +39,24 @@ export const useModelStore = create<ModelStore>((set, get) => ({
 
   addFiles: (files) => {
     const accepted = /\.(stl|glb|gltf)$/i;
-    const next = files
-      .filter((f) => accepted.test(f.name))
-      .map((f) => buildModel(f.name, URL.createObjectURL(f)));
-    set({ models: [...get().models, ...next] });
+    const valid: File[] = [];
+    const rejected: string[] = [];
+
+    files.forEach((f) =>
+      accepted.test(f.name) ? valid.push(f) : rejected.push(f.name),
+    );
+
+    if (valid.length > 0) {
+      const next = valid.map((f) => buildModel(f.name, URL.createObjectURL(f)));
+      set({ models: [...get().models, ...next] });
+    }
+
+    if (rejected.length > 0) {
+      const list = rejected.join(", ");
+      set({
+        error: `Unsupported file${rejected.length > 1 ? "s" : ""}: ${list}. Only .stl, .glb, and .gltf are accepted.`,
+      });
+    }
   },
 
   removeModel: (id) => {

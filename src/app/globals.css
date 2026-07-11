@@ -34,3 +34,7 @@ body {
   background: var(--foreground);
   border-radius: 8px;
 }
+
+button {
+  cursor: pointer;
+}
